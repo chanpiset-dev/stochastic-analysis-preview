@@ -38,6 +38,12 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install beautifulsoup4
       - run: python build.py
+      - name: Install browser validation dependencies
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Validate Chapter 1 before deployment
+        run: python tests/chapter01.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload generated website
