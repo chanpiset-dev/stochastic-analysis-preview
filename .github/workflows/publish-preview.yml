@@ -77,3 +77,5 @@ jobs:
 # Deploy editorial benchmark revision c0fcc8c.
 
 # Revalidate with diagram-specific SVG selector.
+
+# Validate formal mathematical exposition revision 741b5c9.
