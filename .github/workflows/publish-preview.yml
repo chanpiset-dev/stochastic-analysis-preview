@@ -59,3 +59,5 @@ jobs:
 # Revalidate corrected Chapter 1 extension widget IDs.
 
 # Revalidate pushforward fix and DOM ID uniqueness.
+
+# Rebuild with chapter-wide pedagogical revisions.
