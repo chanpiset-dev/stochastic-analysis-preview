@@ -55,3 +55,5 @@ jobs:
       - name: Deploy GitHub Pages preview
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Revalidate corrected Chapter 1 extension widget IDs.
