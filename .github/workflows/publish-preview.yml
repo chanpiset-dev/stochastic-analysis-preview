@@ -75,3 +75,5 @@ jobs:
 # Validate semantic notation and scientific figure revision.
 
 # Deploy editorial benchmark revision c0fcc8c.
+
+# Revalidate with diagram-specific SVG selector.
