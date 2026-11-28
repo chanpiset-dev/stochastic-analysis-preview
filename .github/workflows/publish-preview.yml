@@ -61,3 +61,5 @@ jobs:
 # Revalidate pushforward fix and DOM ID uniqueness.
 
 # Rebuild with chapter-wide pedagogical revisions.
+
+# Validate expanded definitions and proof equations.
