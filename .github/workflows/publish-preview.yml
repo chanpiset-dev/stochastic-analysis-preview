@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: chanpiset-dev/stochastic-analysis
-          ref: ${{ github.event.client_payload.source_ref || inputs.source_ref || (github.event_name == 'push' && '475f4d0b6ae930042c40c74ac330f8811fbb44a3') || 'feature/chapter-01' }}
+          ref: ${{ github.event.client_payload.source_ref || inputs.source_ref || (github.event_name == 'push' && 'bed364a1a410fcd343033b1f151d896dac616470') || 'feature/chapter-01' }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
