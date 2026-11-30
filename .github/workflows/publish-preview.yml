@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: chanpiset-dev/stochastic-analysis
-          ref: ${{ github.event.client_payload.source_ref || inputs.source_ref || (github.event_name == 'push' && '46627f05fce7a84b940b1bb8987f8d953e6383fd') || 'feature/chapter-01' }}
+          ref: ${{ github.event.client_payload.source_ref || inputs.source_ref || (github.event_name == 'push' && '65ff5dd09ea818a1744b98ff420ae6b345a6b332') || 'feature/chapter-01' }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -52,25 +52,25 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: part4-hosted-ci
+          name: part5-hosted-ci
           path: |
             source-validation-revision.txt
             validation.log
             audits/all-chapters-results.json
-      - name: Build the reviewed Part IV preview
-        run: python audits/part4-integration/preview_build.py part4-site
+      - name: Build the reviewed Part V preview
+        run: python audits/part5-integration/preview_build.py part5-site
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload generated website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: part4-site
+          path: part5-site
       - name: Wait for artifact metadata propagation
         run: sleep 20
       - name: Deploy GitHub Pages preview
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify the public Part IV preview
+      - name: Verify the public Part V preview
         env:
           PREVIEW_URL: ${{ steps.deployment.outputs.page_url }}
         shell: bash
@@ -80,7 +80,7 @@ jobs:
           for attempt in {1..12}; do
             published=$(curl -fsS --max-time 10 "$url/source-revision.txt?rev=$revision" || true)
             if [[ "$published" == "$revision" ]]; then
-              python audits/part4-integration/preview_browser.py "$url" "$revision" hosted-browser |& tee hosted-browser.log
+              python audits/part5-integration/preview_browser.py "$url" "$revision" hosted-browser |& tee hosted-browser.log
               exit 0
             fi
             sleep 10
@@ -91,7 +91,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: part4-hosted-browser
+          name: part5-hosted-browser
           path: |
             hosted-browser/
             hosted-browser.log
