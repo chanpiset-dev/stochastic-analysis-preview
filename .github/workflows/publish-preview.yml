@@ -22,7 +22,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: chanpiset-dev/stochastic-analysis
-          ref: ${{ github.event.client_payload.source_ref || inputs.source_ref || (github.event_name == 'push' && '97e378333cdaf8627f891f4db8917a6a77ebe8a8') || 'feature/chapter-01' }}
+          ref: ${{ github.event.client_payload.source_ref || inputs.source_ref || (github.event_name == 'push' && 'ceea3740e70d42234d5e388079ef778a21e8ddf4') || 'feature/chapter-01' }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -43,34 +43,45 @@ jobs:
         run: |
           python -m pip install beautifulsoup4 playwright
           python -m playwright install --with-deps chromium
-      - name: Run textbook development gate on the pinned source
+      - name: Run unchanged textbook integration gate on the pinned source
         shell: bash
         run: |
           git rev-parse HEAD | tee source-validation-revision.txt
-          python scripts/quality_gate.py --batch textbook --stage development |& tee validation.log
+          PYTHONPATH="$PWD/audits/final-preview" python -B scripts/quality_gate.py --batch textbook --stage integration |& tee validation.log
       - name: Save hosted CI evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: part6-hosted-ci
+          name: final-hosted-ci
           path: |
             source-validation-revision.txt
             validation.log
             audits/all-chapters-results.json
-      - name: Build the reviewed Part VI preview
-        run: python audits/part6-integration/preview_build.py part6-site
+            final-hosted/chapter19-*
+      - name: Pin the complete textbook build
+        run: |
+          python - <<'PY_BUILD'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path('src/manifest.json').read_text())
+          assert [row['number'] for row in manifest['chapters']] == list(range(1, 31))
+          assert [row['letter'] for row in manifest['appendices']] == list('ABCDEFGH')
+          assert len(list(Path('docs').glob('*/*/index.html'))) == 38
+          PY_BUILD
+          git rev-parse HEAD > docs/source-revision.txt
+          touch docs/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload generated website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: part6-site
+          path: docs
       - name: Wait for artifact metadata propagation
         run: sleep 20
       - name: Deploy GitHub Pages preview
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify the public Part VI preview
+      - name: Verify the public complete preview
         env:
           PREVIEW_URL: ${{ steps.deployment.outputs.page_url }}
         shell: bash
@@ -80,7 +91,8 @@ jobs:
           for attempt in {1..12}; do
             published=$(curl -fsS --max-time 10 "$url/source-revision.txt?rev=$revision" || true)
             if [[ "$published" == "$revision" ]]; then
-              python audits/part6-integration/preview_browser.py "$url" "$revision" hosted-browser |& tee hosted-browser.log
+              python -B audits/final-preview/hosted.py "$url" "$revision" reader |& tee hosted-reader.log
+              python -B audits/final-preview/hosted.py "$url" "$revision" playback |& tee hosted-playback.log
               exit 0
             fi
             sleep 10
@@ -91,10 +103,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: part6-hosted-browser
+          name: final-hosted-browser
           path: |
-            hosted-browser/
-            hosted-browser.log
+            final-hosted/
+            hosted-reader.log
+            hosted-playback.log
           if-no-files-found: ignore
 
 # Revalidate corrected Chapter 1 extension widget IDs.
